@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Scan QR Code WhatsApp</title>
+    <style>
+        body {
+            background-color: #0a0a0a;
+            color: #00ffff;
+            font-family: 'Courier New', monospace;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.8);
+            padding: 30px;
+            border-radius: 10px;
+            border: 2px solid #ff00ff;
+            box-shadow: 0 0 30px rgba(255, 0, 255, 0.3);
+        }
+        h1 {
+            color: #ff00ff;
+            text-shadow: 0 0 10px #ff00ff;
+            margin-bottom: 20px;
+        }
+        #qrcode {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .instructions {
+            margin-top: 20px;
+            color: #39ff14;
+            text-align: left;
+            max-width: 400px;
+        }
+        .step {
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .step-number {
+            background: #ff00ff;
+            color: #000;
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        .status {
+            margin-top: 20px;
+            padding: 10px;
+            border-radius: 5px;
+            background: rgba(0, 255, 255, 0.1);
+            border: 1px solid #00ffff;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📱 SCAN QR CODE WHATSAPP</h1>
+        <p style="color: #ccc;">Buka WhatsApp di HP → Menu titik 3 → Linked Devices → Scan QR Code</p>
+        
+        <div id="qrcode"></div>
+        
+        <div class="status" id="status">
+            <div id="statusText">Mengambil QR Code...</div>
+            <div id="countdown">Auto refresh: 30s</div>
+        </div>
+        
+        <div class="instructions">
+            <div class="step">
+                <div class="step-number">1</div>
+                <span>Buka WhatsApp di smartphone</span>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <span>Tap menu ⋮ (Android) atau ⚙️ (iOS)</span>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <span>Pilih "Linked devices"</span>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <span>Tap "Link a device"</span>
+            </div>
+            <div class="step">
+                <div class="step-number">5</div>
+                <span>Arahkan kamera ke QR Code di atas</span>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+        let qrCode;
+        let countdown = 30;
+        
+        function generateQRCode(qrData) {
+            const container = document.getElementById('qrcode');
+            container.innerHTML = '';
+            qrCode = new QRCode(container, {
+                text: qrData,
+                width: 256,
+                height: 256,
+                colorDark: "#000000",
+                colorLight: "#ffffff",
+                correctLevel: QRCode.CorrectLevel.H
+            });
+        }
+        
+        function updateStatus(message, isError = false) {
+            const statusText = document.getElementById('statusText');
+            statusText.textContent = message;
+            statusText.style.color = isError ? '#ff3333' : '#39ff14';
+        }
+        
+        function updateCountdown() {
+            const countdownEl = document.getElementById('countdown');
+            countdownEl.textContent = `Auto refresh: ${countdown}s`;
+        }
+        
+        function fetchQRCode() {
+            fetch('/api/qr')
+                .then(response => response.json())
+                .then(data => {
+                    if (data.qr) {
+                        generateQRCode(data.qr);
+                        updateStatus('QR Code siap untuk di-scan!');
+                    } else {
+                        updateStatus('WhatsApp sudah terhubung ✓', false);
+                        document.getElementById('qrcode').innerHTML = 
+                            '<div style="color:#39ff14; font-size: 24px;">✓ CONNECTED</div>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching QR:', error);
+                    updateStatus('Gagal mengambil QR Code', true);
+                });
+        }
+        
+        // Initial fetch
+        fetchQRCode();
+        
+        // Auto refresh every 30 seconds
+        const countdownInterval = setInterval(() => {
+            countdown--;
+            updateCountdown();
+            
+            if (countdown <= 0) {
+                countdown = 30;
+                fetchQRCode();
+            }
+        }, 1000);
+        
+        // Manual refresh button
+        document.body.addEventListener('click', () => {
+            countdown = 30;
+            fetchQRCode();
+        });
+    </script>
+</body>
+</html>

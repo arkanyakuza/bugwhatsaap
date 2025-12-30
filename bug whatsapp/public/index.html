@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyberpunk WhatsApp Sender</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="cyberpunk-container">
+        <!-- Header dengan efek glitch -->
+        <header class="header">
+            <h1 class="glitch" data-text="CYBER-WA SENDER">CYBER-WA SENDER</h1>
+            <p class="subtitle">Mass WhatsApp Message Tool v2.0</p>
+            
+            <!-- Status Koneksi -->
+            <div class="connection-status" id="connectionStatus">
+                <div class="status-indicator disconnected"></div>
+                <span class="status-text">Menyambungkan...</span>
+            </div>
+            
+            <!-- QR Scan Link -->
+            <a href="/qr-scan" target="_blank" class="qr-link" id="qrLink" style="display: none;">
+                <i class="fas fa-qrcode"></i> Scan QR Code
+            </a>
+        </header>
+
+        <main class="main-content">
+            <!-- Form Container -->
+            <div class="form-container">
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-users"></i> DAFTAR NOMOR TUJUAN
+                    </h2>
+                    <div class="input-group">
+                        <textarea 
+                            id="numbers" 
+                            placeholder="Masukkan nomor WhatsApp (format: 6281234567890)&#10;Pisahkan dengan koma atau baris baru&#10;Contoh:&#10;6281234567890&#10;6289876543210&#10;6281122334455"
+                            rows="6"
+                        ></textarea>
+                        <div class="input-info">
+                            <i class="fas fa-info-circle cyan-glow"></i>
+                            <span>Format internasional tanpa tanda '+'</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-comment-alt"></i> PESAN TEKS
+                    </h2>
+                    <div class="input-group">
+                        <textarea 
+                            id="message" 
+                            placeholder="Tulis pesan yang akan dikirim (tanpa batas karakter)&#10;Gunakan {nama} untuk personalisasi (opsional)&#10;Mendukung emoji 😎&#10;&#10;⚠️ NOTE: WhatsApp memiliki limit ~4000 karakter per pesan"
+                            rows="10"
+                        ></textarea>
+                        <div class="char-counter">
+                            <span id="charCount">0</span> karakter
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2 class="section-title">
+                        <i class="fas fa-file-upload"></i> LAMPIRAN FILE (OPSIONAL)
+                    </h2>
+                    <div class="file-upload-area" id="fileUploadArea">
+                        <i class="fas fa-cloud-upload-alt upload-icon"></i>
+                        <p>Drag & drop file atau <span class="browse-link">browse</span></p>
+                        <p class="file-types">PDF, JPG, PNG, DOC, MP3, MP4 (max 50MB)</p>
+                        <input type="file" id="fileInput" hidden>
+                        <div class="file-preview" id="filePreview"></div>
+                    </div>
+                    <div class="input-group">
+                        <input 
+                            type="text" 
+                            id="caption" 
+                            placeholder="Caption untuk file (opsional)"
+                            class="caption-input"
+                        >
+                    </div>
+                </div>
+
+                <!-- Progress dan Hasil -->
+                <div class="progress-section" id="progressSection" style="display: none;">
+                    <h2 class="section-title">
+                        <i class="fas fa-rocket"></i> STATUS PENGIRIMAN
+                    </h2>
+                    <div class="progress-container">
+                        <div class="progress-bar" id="progressBar">
+                            <div class="progress-fill"></div>
+                        </div>
+                        <div class="progress-text" id="progressText">0%</div>
+                    </div>
+                    <div class="results-container" id="resultsContainer"></div>
+                </div>
+
+                <!-- Tombol Aksi -->
+                <div class="action-buttons">
+                    <button class="btn btn-send" id="sendBtn">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>LAUNCH MESSAGES</span>
+                    </button>
+                    <button class="btn btn-clear" id="clearBtn">
+                        <i class="fas fa-broom"></i>
+                        <span>CLEAR ALL</span>
+                    </button>
+                </div>
+
+                <!-- Pesan Error/Success -->
+                <div class="message-alert" id="messageAlert"></div>
+            </div>
+
+            <!-- ======================= IMPORT & EXPORT SECTION ======================= -->
+            <div class="export-section">
+                <h2 class="section-title">
+                    <i class="fas fa-exchange-alt"></i> IMPORT & EXPORT MANAGER
+                </h2>
+                
+                <div class="export-actions">
+                    <button class="btn btn-export" id="exportBashBtn">
+                        <i class="fas fa-download"></i> EXPORT BASH
+                    </button>
+                    
+                    <button class="btn btn-import" id="importBashBtn">
+                        <i class="fas fa-upload"></i> IMPORT BASH
+                    </button>
+                    
+                    <button class="btn btn-quick-send" id="quickSendBtn">
+                        <i class="fas fa-bolt"></i> QUICK SEND FILE
+                    </button>
+                    
+                    <button class="btn btn-refresh-auto" id="refreshAutoBtn">
+                        <i class="fas fa-sync-alt"></i> REFRESH
+                    </button>
+                </div>
+                
+                <div class="auto-campaigns" id="autoCampaigns">
+                    <!-- Daftar campaign akan muncul di sini -->
+                    <div class="no-campaigns">
+                        <i class="fas fa-file-export"></i>
+                        <p>Belum ada campaign</p>
+                        <p class="hint">Export atau import bash script untuk membuat campaign baru</p>
+                    </div>
+                </div>
+            </div>
+            <!-- ======================= AKHIR IMPORT & EXPORT SECTION ======================= -->
+
+            <!-- Panel Info -->
+            <div class="info-panel">
+                <h2 class="panel-title">
+                    <i class="fas fa-terminal"></i> SYSTEM INFO
+                </h2>
+                <div class="info-content">
+                    <div class="info-item">
+                        <i class="fas fa-server pink-glow"></i>
+                        <div>
+                            <h3>BACKEND STATUS</h3>
+                            <p id="backendStatus">Checking...</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-mobile-alt cyan-glow"></i>
+                        <div>
+                            <h3>WHATSAPP STATUS</h3>
+                            <p id="whatsappStatus">Disconnected</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-shield-alt green-glow"></i>
+                        <div>
+                            <h3>SECURITY NOTE</h3>
+                            <p>Data tidak disimpan di server</p>
+                        </div>
+                    </div>
+                    <div class="info-item">
+                        <i class="fas fa-exclamation-triangle yellow-glow"></i>
+                        <div>
+                            <h3>IMPORTANT</h3>
+                            <p>Gunakan hanya untuk keperluan legal</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Logs -->
+                <div class="logs-container">
+                    <h3 class="logs-title">
+                        <i class="fas fa-scroll"></i> SYSTEM LOGS
+                    </h3>
+                    <div class="logs-content" id="logsContent">
+                        <div class="log-entry">System initialized...</div>
+                        <div class="log-entry">Waiting for connection...</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer">
+            <p class="footer-text">
+                <i class="fas fa-code"></i> CYBER-WA SENDER v2.0 | 
+                <span class="cyber-text">FOR AUTHORIZED USE ONLY</span>
+            </p>
+            <div class="hacker-effect">
+                <span class="binary">01001001 01001110 01000110 01001111 00111010 00100000</span>
+                <span class="matrix">SYSTEM ACTIVE</span>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Overlay Loading -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-content">
+            <div class="cyber-spinner"></div>
+            <p class="loading-text">INITIATING TRANSMISSION...</p>
+            <div class="loading-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Import -->
+    <div class="modal-overlay" id="importModal">
+        <div class="modal-content cyber-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-file-import"></i> IMPORT BASH SCRIPT</h3>
+                <button class="close-modal" onclick="app.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-instructions">
+                    <p><i class="fas fa-info-circle cyan-glow"></i> Upload file bash script (.sh) untuk import nomor</p>
+                    <p class="hint">File akan diparsing untuk ekstrak nomor WhatsApp</p>
+                </div>
+                
+                <div class="modal-upload-area" id="modalUploadArea" onclick="document.getElementById('bashFileInput').click()">
+                    <i class="fas fa-file-upload"></i>
+                    <p>Drop file di sini atau klik untuk upload</p>
+                    <p class="file-types">.sh, .txt files only</p>
+                    <input type="file" id="bashFileInput" accept=".sh,.txt" hidden>
+                </div>
+                
+                <div class="modal-preview" id="modalPreview">
+                    <h4><i class="fas fa-list"></i> PREVIEW</h4>
+                    <div class="preview-content" id="previewContent"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="app.closeModal()">BATAL</button>
+                <button class="btn btn-confirm" id="confirmImportBtn" disabled>
+                    <i class="fas fa-check"></i> IMPORT DATA
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Quick Send -->
+    <div class="modal-overlay" id="quickSendModal">
+        <div class="modal-content cyber-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-bolt"></i> QUICK SEND FROM FILE</h3>
+                <button class="close-modal" onclick="app.closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="modal-warning">
+                    <i class="fas fa-exclamation-triangle yellow-glow"></i>
+                    <p><strong>PERINGATAN:</strong> Langsung kirim "kerja 1" ke semua nomor dalam file!</p>
+                </div>
+                
+                <div class="modal-upload-area" id="quickUploadArea" onclick="document.getElementById('quickFileInput').click()">
+                    <i class="fas fa-bolt"></i>
+                    <p>Pilih file bash script untuk langsung kirim</p>
+                    <p class="file-types">.sh, .txt files only</p>
+                    <input type="file" id="quickFileInput" accept=".sh,.txt" hidden>
+                </div>
+                
+                <div class="modal-preview" id="quickPreview">
+                    <h4><i class="fas fa-rocket"></i> READY TO LAUNCH</h4>
+                    <div class="preview-content" id="quickPreviewContent"></div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-cancel" onclick="app.closeModal()">BATAL</button>
+                <button class="btn btn-danger" id="confirmQuickSendBtn" disabled>
+                    <i class="fas fa-paper-plane"></i> KIRIM SEKARANG!
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
